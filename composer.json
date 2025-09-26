@@ -1,0 +1,13 @@
+{
+    "name": "kokiddp/election-scraper-vda-plugin",
+    "description": "WordPress plugin that exposes kokiddp/election-scraper-vda through Gutenberg blocks.",
+    "type": "wordpress-plugin",
+    "require": {
+        "kokiddp/election-scraper-vda": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "ElectionScraperVdaPlugin\\": "src/"
+        }
+    }
+}
