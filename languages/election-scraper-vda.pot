@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-09-26T23:22:02+00:00\n"
+"POT-Creation-Date: 2025-09-26T23:37:59+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: election-scraper-vda\n"
@@ -68,16 +68,156 @@ msgstr ""
 msgid "I risultati elettorali verranno generati automaticamente dopo il salvataggio del blocco."
 msgstr ""
 
-#: src/Blocks/BallottaggioBlock.php:18
+#: src/Blocks/BallottaggioBlock.php:23
 msgid "Risultati ballottaggio (VdA)"
 msgstr ""
 
-#: src/Blocks/BallottaggioBlock.php:23
+#: src/Blocks/BallottaggioBlock.php:28
 msgid "Mostra il confronto tra i candidati al ballottaggio nei comuni valdostani."
 msgstr ""
 
-#: src/Blocks/BallottaggioBlock.php:38
+#: src/Blocks/BallottaggioBlock.php:43
 msgid "ballottaggio"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:57
+#: src/Blocks/ComunalCoalitionBlock.php:58
+#: src/Blocks/RegionalBlock.php:56
+msgid "L'URL sorgente indicato non è valido."
+msgstr ""
+
+#. translators: %s error message.
+#: src/Blocks/BallottaggioBlock.php:66
+#: src/Blocks/ComunalCoalitionBlock.php:67
+#: src/Blocks/RegionalBlock.php:65
+#, php-format
+msgid "Impossibile scaricare i dati elettorali: %s"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:73
+#: src/Blocks/ComunalCoalitionBlock.php:74
+msgid "Risposta inattesa dallo scraper."
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:94
+msgid "Comune"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:94
+msgid "Comune sconosciuto"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:95
+#: src/Blocks/ComunalCoalitionBlock.php:183
+msgid "Elettori"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:96
+#: src/Blocks/ComunalCoalitionBlock.php:184
+msgid "Votanti"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:97
+#: src/Blocks/ComunalCoalitionBlock.php:185
+msgid "Affluenza"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:98
+msgid "Schede scrutinate"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:99
+#: src/Blocks/ComunalCoalitionBlock.php:186
+msgid "Schede bianche"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:100
+#: src/Blocks/ComunalCoalitionBlock.php:187
+msgid "Schede nulle"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:104
+msgid "Margine di vittoria (voti)"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:105
+msgid "Margine di vittoria (%)"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:110
+msgid "Sindaco eletto"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:131
+msgid "Riepilogo ballottaggio"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:139
+#: src/Blocks/BallottaggioBlock.php:219
+msgid "Nessun candidato disponibile per questo ballottaggio."
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:151
+msgid "Vincitore"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:163
+msgid "Vice sindaco"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:184
+#: src/Blocks/ComunalCoalitionBlock.php:293
+#: src/Blocks/ComunalCoalitionBlock.php:316
+#: src/Blocks/RegionalBlock.php:185
+#: src/Blocks/RegionalBlock.php:205
+msgid "Voti"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:186
+#: src/Blocks/ComunalCoalitionBlock.php:224
+#: src/Blocks/ComunalCoalitionBlock.php:257
+#: src/Blocks/ComunalCoalitionBlock.php:294
+#: src/Blocks/ComunalCoalitionBlock.php:318
+#: src/Blocks/RegionalBlock.php:186
+#: src/Blocks/RegionalBlock.php:207
+msgid "Percentuale voti"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:188
+#: src/Blocks/ComunalCoalitionBlock.php:225
+#: src/Blocks/ComunalCoalitionBlock.php:259
+#: src/Blocks/ComunalCoalitionBlock.php:295
+#: src/Blocks/ComunalCoalitionBlock.php:320
+#: src/Blocks/RegionalBlock.php:187
+#: src/Blocks/RegionalBlock.php:209
+msgid "Contestati"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:200
+msgid "Confronto candidati"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:230
+msgid "Candidato"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:237
+#: src/Blocks/Concerns/RendersPieCharts.php:18
+#: src/Blocks/Concerns/RendersPieCharts.php:28
+#: src/Blocks/Concerns/RendersPieCharts.php:128
+msgid "Nessun dato disponibile per generare il grafico."
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:243
+msgid "Ripartizione voti ballottaggio"
+msgstr ""
+
+#: src/Blocks/BallottaggioBlock.php:245
+#: src/Blocks/ComunalCoalitionBlock.php:106
+#: src/Blocks/ComunalCoalitionBlock.php:117
+#: src/Blocks/Concerns/RendersPieCharts.php:47
+#: src/Blocks/RegionalBlock.php:251
+msgid "voti"
 msgstr ""
 
 #: src/Blocks/BlockRegistrar.php:77
@@ -138,149 +278,94 @@ msgstr ""
 msgid "comunali"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:21
+#: src/Blocks/ComunalCoalitionBlock.php:24
 msgid "Risultati coalizioni comunali (VdA)"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:26
+#: src/Blocks/ComunalCoalitionBlock.php:29
 msgid "Evidenzia le coalizioni principali e di supporto per una elezione comunale valdostana."
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:41
+#: src/Blocks/ComunalCoalitionBlock.php:44
 msgid "coalizioni"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:55
-msgid "L'URL sorgente indicato non è valido."
-msgstr ""
-
-#. translators: %s error message.
-#: src/Blocks/ComunalCoalitionBlock.php:64
-#, php-format
-msgid "Impossibile scaricare i dati elettorali: %s"
-msgstr ""
-
-#: src/Blocks/ComunalCoalitionBlock.php:71
-msgid "Risposta inattesa dallo scraper."
-msgstr ""
-
-#: src/Blocks/ComunalCoalitionBlock.php:93
+#: src/Blocks/ComunalCoalitionBlock.php:96
+#: src/Blocks/RegionalBlock.php:241
 msgid "Nessun dato disponibile per generare i grafici."
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:101
+#: src/Blocks/ComunalCoalitionBlock.php:104
 msgid "Distribuzione percentuale per coalizione"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:105
+#: src/Blocks/ComunalCoalitionBlock.php:109
 msgid "Nessun dato disponibile per generare il grafico delle coalizioni."
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:111
+#: src/Blocks/ComunalCoalitionBlock.php:115
 msgid "Distribuzione percentuale per lista"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:115
+#: src/Blocks/ComunalCoalitionBlock.php:120
 msgid "Nessun dato disponibile per generare il grafico delle liste."
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:138
+#: src/Blocks/ComunalCoalitionBlock.php:143
 msgid "Coalizione"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:164
-#: src/Blocks/ComunalCoalitionBlock.php:439
+#: src/Blocks/ComunalCoalitionBlock.php:169
+#: src/Blocks/ComunalCoalitionBlock.php:292
+#: src/Blocks/RegionalBlock.php:184
+#: src/Blocks/RegionalBlock.php:285
+#: src/Blocks/RegionalBlock.php:312
 msgid "Lista"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:185
-#: src/Blocks/ComunalCoalitionBlock.php:284
-msgid "Nessun dato disponibile per generare il grafico."
-msgstr ""
-
-#: src/Blocks/ComunalCoalitionBlock.php:265
-msgid "voti"
-msgstr ""
-
-#: src/Blocks/ComunalCoalitionBlock.php:330
-msgid "Elettori"
-msgstr ""
-
-#: src/Blocks/ComunalCoalitionBlock.php:331
-msgid "Votanti"
-msgstr ""
-
-#: src/Blocks/ComunalCoalitionBlock.php:332
-msgid "Affluenza"
-msgstr ""
-
-#: src/Blocks/ComunalCoalitionBlock.php:333
-msgid "Schede bianche"
-msgstr ""
-
-#: src/Blocks/ComunalCoalitionBlock.php:334
-msgid "Schede nulle"
-msgstr ""
-
-#: src/Blocks/ComunalCoalitionBlock.php:367
+#: src/Blocks/ComunalCoalitionBlock.php:220
 msgid "Candidati"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:368
-#: src/Blocks/ComunalCoalitionBlock.php:398
+#: src/Blocks/ComunalCoalitionBlock.php:221
+#: src/Blocks/ComunalCoalitionBlock.php:251
 msgid "Voti al sindaco"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:369
-#: src/Blocks/ComunalCoalitionBlock.php:400
+#: src/Blocks/ComunalCoalitionBlock.php:222
+#: src/Blocks/ComunalCoalitionBlock.php:253
 msgid "Voti alle liste"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:370
-#: src/Blocks/ComunalCoalitionBlock.php:402
+#: src/Blocks/ComunalCoalitionBlock.php:223
+#: src/Blocks/ComunalCoalitionBlock.php:255
+#: src/Blocks/RegionalBlock.php:133
 msgid "Voti totali"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:371
-#: src/Blocks/ComunalCoalitionBlock.php:404
-#: src/Blocks/ComunalCoalitionBlock.php:441
-#: src/Blocks/ComunalCoalitionBlock.php:465
-msgid "Percentuale voti"
-msgstr ""
-
-#: src/Blocks/ComunalCoalitionBlock.php:372
-#: src/Blocks/ComunalCoalitionBlock.php:406
-#: src/Blocks/ComunalCoalitionBlock.php:442
-#: src/Blocks/ComunalCoalitionBlock.php:467
-msgid "Contestati"
-msgstr ""
-
-#: src/Blocks/ComunalCoalitionBlock.php:373
-#: src/Blocks/ComunalCoalitionBlock.php:408
-#: src/Blocks/ComunalCoalitionBlock.php:443
-#: src/Blocks/ComunalCoalitionBlock.php:469
+#: src/Blocks/ComunalCoalitionBlock.php:226
+#: src/Blocks/ComunalCoalitionBlock.php:261
+#: src/Blocks/ComunalCoalitionBlock.php:296
+#: src/Blocks/ComunalCoalitionBlock.php:322
+#: src/Blocks/RegionalBlock.php:188
+#: src/Blocks/RegionalBlock.php:211
 msgid "Seggi"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:423
+#: src/Blocks/ComunalCoalitionBlock.php:276
 msgid "Riepilogo coalizioni"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:440
-#: src/Blocks/ComunalCoalitionBlock.php:463
-msgid "Voti"
-msgstr ""
-
-#: src/Blocks/ComunalCoalitionBlock.php:444
-#: src/Blocks/ComunalCoalitionBlock.php:471
+#: src/Blocks/ComunalCoalitionBlock.php:297
+#: src/Blocks/ComunalCoalitionBlock.php:324
 msgid "Preferenze"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:486
+#: src/Blocks/ComunalCoalitionBlock.php:339
 msgid "Dettaglio liste"
 msgstr ""
 
-#: src/Blocks/ComunalCoalitionBlock.php:546
+#: src/Blocks/ComunalCoalitionBlock.php:399
 msgid "Visualizza"
 msgstr ""
 
@@ -296,14 +381,62 @@ msgstr ""
 msgid "referendum"
 msgstr ""
 
-#: src/Blocks/RegionalBlock.php:18
+#: src/Blocks/RegionalBlock.php:22
 msgid "Risultati elezioni regionali (VdA)"
 msgstr ""
 
-#: src/Blocks/RegionalBlock.php:23
+#: src/Blocks/RegionalBlock.php:27
 msgid "Mostra i risultati delle elezioni regionali della Valle d'Aosta con liste, voti e seggi."
 msgstr ""
 
-#: src/Blocks/RegionalBlock.php:38
+#: src/Blocks/RegionalBlock.php:42
 msgid "regionali"
+msgstr ""
+
+#: src/Blocks/RegionalBlock.php:74
+msgid "Nessun dato disponibile per queste elezioni regionali."
+msgstr ""
+
+#: src/Blocks/RegionalBlock.php:134
+msgid "Percentuale complessiva"
+msgstr ""
+
+#: src/Blocks/RegionalBlock.php:135
+msgid "Seggi totali"
+msgstr ""
+
+#: src/Blocks/RegionalBlock.php:137
+msgid "Liste con seggi"
+msgstr ""
+
+#: src/Blocks/RegionalBlock.php:147
+msgid "Voti contestati"
+msgstr ""
+
+#: src/Blocks/RegionalBlock.php:166
+msgid "Riepilogo generale"
+msgstr ""
+
+#: src/Blocks/RegionalBlock.php:226
+msgid "Risultati liste"
+msgstr ""
+
+#: src/Blocks/RegionalBlock.php:249
+msgid "Distribuzione percentuale dei voti"
+msgstr ""
+
+#: src/Blocks/RegionalBlock.php:254
+msgid "Nessun dato disponibile per il grafico dei voti."
+msgstr ""
+
+#: src/Blocks/RegionalBlock.php:260
+msgid "Distribuzione dei seggi"
+msgstr ""
+
+#: src/Blocks/RegionalBlock.php:262
+msgid "seggi"
+msgstr ""
+
+#: src/Blocks/RegionalBlock.php:265
+msgid "Nessun dato disponibile per il grafico dei seggi."
 msgstr ""

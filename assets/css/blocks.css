@@ -271,8 +271,127 @@
     color: #0a4b78;
 }
 
-.election-scraper-vda-chart__votes {
+.election-scraper-vda-chart__metric {
     color: #3c434a;
+}
+
+.election-scraper-vda-runoff {
+    margin-top: 2rem;
+}
+
+.election-scraper-vda-runoff__heading {
+    margin: 0 0 1.25rem;
+    font-size: 1.1rem;
+    color: #1d2327;
+}
+
+.election-scraper-vda-runoff__grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.election-scraper-vda-runoff__card {
+    border: 1px solid #dcdcde;
+    border-radius: 10px;
+    padding: 1.25rem;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfbfb 100%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    position: relative;
+}
+
+.election-scraper-vda-runoff__card--winner {
+    border-color: #7c3080;
+    box-shadow: 0 4px 12px rgba(124, 48, 128, 0.18);
+}
+
+.election-scraper-vda-runoff__card--winner::after {
+    content: attr(data-badge);
+    position: absolute;
+    top: -12px;
+    right: 18px;
+    padding: 0.25rem 0.6rem;
+    background: #7c3080;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(124, 48, 128, 0.35);
+}
+
+.election-scraper-vda-runoff__symbol {
+    width: 56px;
+    height: auto;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: #fff;
+    margin-right: 0.75rem;
+}
+
+.election-scraper-vda-runoff__header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.election-scraper-vda-runoff__name {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #1d2327;
+}
+
+.election-scraper-vda-runoff__meta {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #3c434a;
+}
+
+.election-scraper-vda-runoff__meta-item {
+    font-weight: 500;
+}
+
+.election-scraper-vda-runoff__meta-sep {
+    margin: 0 0.4rem;
+    color: #b0b6bd;
+}
+
+.election-scraper-vda-runoff__stats {
+    margin: 0;
+    display: grid;
+    gap: 0.5rem 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.election-scraper-vda-runoff__stats div {
+    background: #f5f6f7;
+    border-radius: 6px;
+    padding: 0.75rem 0.85rem;
+}
+
+.election-scraper-vda-runoff__stats dt {
+    margin: 0 0 0.25rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #50575e;
+}
+
+.election-scraper-vda-runoff__stats dd {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+@media (max-width: 782px) {
+    .election-scraper-vda-runoff__grid {
+        gap: 1rem;
+    }
 }
 
 @media (max-width: 782px) {

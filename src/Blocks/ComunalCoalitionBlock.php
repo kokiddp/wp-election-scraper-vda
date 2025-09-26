@@ -8,9 +8,12 @@ use ElectionScraperVdA\ComunalCoalitionScraper;
 use ElectionScraperVdA\Model\ComunalCoalition;
 use ElectionScraperVdA\Model\ComunalCoalitionResult;
 use ElectionScraperVdA\Model\ComunalListDetail;
+use ElectionScraperVdaPlugin\Blocks\Concerns\RendersPieCharts;
 
 final class ComunalCoalitionBlock extends AbstractElectionBlock
 {
+    use RendersPieCharts;
+
     public function name(): string
     {
         return 'election-scraper-vda/comunal-coalition';
@@ -99,7 +102,8 @@ final class ComunalCoalitionBlock extends AbstractElectionBlock
             $sections[] = $this->renderPieChart(
                 $coalitionSegments,
                 \__('Distribuzione percentuale per coalizione', 'election-scraper-vda'),
-                'coalitions'
+                'coalitions',
+                \__('voti', 'election-scraper-vda')
             );
         } else {
             $sections[] = $this->renderErrorMessage(\__('Nessun dato disponibile per generare il grafico delle coalizioni.', 'election-scraper-vda'));
@@ -109,7 +113,8 @@ final class ComunalCoalitionBlock extends AbstractElectionBlock
             $sections[] = $this->renderPieChart(
                 $listSegments,
                 \__('Distribuzione percentuale per lista', 'election-scraper-vda'),
-                'lists'
+                'lists',
+                \__('voti', 'election-scraper-vda')
             );
         } else {
             $sections[] = $this->renderErrorMessage(\__('Nessun dato disponibile per generare il grafico delle liste.', 'election-scraper-vda'));
@@ -119,7 +124,7 @@ final class ComunalCoalitionBlock extends AbstractElectionBlock
     }
 
     /**
-     * @return array<int,array{label:string,percent:float,votes:?int}>
+     * @return array<int,array{label:string,percent:float,value:?int}>
      */
     private function buildCoalitionSegments(ComunalCoalitionResult $result): array
     {
@@ -137,7 +142,7 @@ final class ComunalCoalitionBlock extends AbstractElectionBlock
             $segments[] = [
                 'label' => $coalition->sindaco !== '' ? $coalition->sindaco : \__('Coalizione', 'election-scraper-vda'),
                 'percent' => $percent,
-                'votes' => $this->normalizeVotes($coalition->votiTotali),
+                'value' => $this->normalizeChartValue($coalition->votiTotali),
             ];
         }
 
@@ -145,7 +150,7 @@ final class ComunalCoalitionBlock extends AbstractElectionBlock
     }
 
     /**
-     * @return array<int,array{label:string,percent:float,votes:?int}>
+     * @return array<int,array{label:string,percent:float,value:?int}>
      */
     private function buildListSegments(ComunalCoalitionResult $result): array
     {
@@ -163,163 +168,11 @@ final class ComunalCoalitionBlock extends AbstractElectionBlock
             $segments[] = [
                 'label' => $detail->nomeLista !== '' ? $detail->nomeLista : \__('Lista', 'election-scraper-vda'),
                 'percent' => $percent,
-                'votes' => $this->normalizeVotes($detail->voti),
+                'value' => $this->normalizeChartValue($detail->voti),
             ];
         }
 
         return $segments;
-    }
-
-    /**
-     * @param array<int,array{label:string,percent:float,votes:?int}> $segments
-     */
-    private function renderPieChart(array $segments, string $title, string $chartSlug): string
-    {
-        $totalPercent = array_reduce(
-            $segments,
-            static fn (float $carry, array $segment): float => $carry + $segment['percent'],
-            0.0
-        );
-
-        if ($totalPercent <= 0.0) {
-            return $this->renderErrorMessage(\__('Nessun dato disponibile per generare il grafico.', 'election-scraper-vda'));
-        }
-
-        $palette = [
-            '#8e44ad', '#3498db', '#27ae60', '#f39c12', '#c0392b', '#16a085',
-            '#2c3e50', '#d35400', '#7f8c8d', '#2980b9', '#e74c3c', '#9b59b6',
-            '#1abc9c', '#34495e', '#e67e22', '#2ecc71', '#e84393', '#6c5ce7',
-        ];
-
-        $centerX = 110;
-        $centerY = 110;
-        $radius = 100;
-        $viewBox = '0 0 220 220';
-        $currentAngle = -\pi() / 2;
-        $usedFraction = 0.0;
-        $paths = [];
-        $legendItems = [];
-        $chartId = 'esvda_chart_' . $chartSlug . '_' . uniqid();
-        $segmentCount = count($segments);
-
-        foreach ($segments as $index => $segment) {
-            $remaining = max(0.0, 1.0 - $usedFraction);
-            if ($remaining <= 0.0 && $index < $segmentCount - 1) {
-                continue;
-            }
-
-            $fraction = $totalPercent > 0.0 ? max(0.0, $segment['percent'] / $totalPercent) : 0.0;
-
-            if ($index === $segmentCount - 1) {
-                $fraction = max(0.0, 1.0 - $usedFraction);
-            } else {
-                $fraction = min($fraction, $remaining);
-                $usedFraction += $fraction;
-            }
-
-            if ($fraction <= 0.0) {
-                continue;
-            }
-
-            $angle = 2 * \pi() * $fraction;
-            $endAngle = $currentAngle + $angle;
-
-            $startX = $centerX + $radius * \cos($currentAngle);
-            $startY = $centerY + $radius * \sin($currentAngle);
-            $endX = $centerX + $radius * \cos($endAngle);
-            $endY = $centerY + $radius * \sin($endAngle);
-            $largeArcFlag = $angle > \pi() ? 1 : 0;
-
-            $color = $palette[$index % count($palette)];
-
-            $pathD = sprintf(
-                'M %.4f %.4f L %.4f %.4f A %d %d 0 %d 1 %.4f %.4f Z',
-                $centerX,
-                $centerY,
-                $startX,
-                $startY,
-                $radius,
-                $radius,
-                $largeArcFlag,
-                $endX,
-                $endY
-            );
-
-            $paths[] = sprintf(
-                '<path d="%s" fill="%s" stroke="#ffffff" stroke-width="1"></path>',
-                $pathD,
-                \esc_attr($color)
-            );
-
-            $percentText = $this->formatFloat($segment['percent']);
-            $percentSpan = sprintf(
-                '<span class="election-scraper-vda-chart__percent">%s%%</span>',
-                \esc_html($percentText)
-            );
-
-            $votesSpan = '';
-            if ($segment['votes'] !== null) {
-                $votesSpan = sprintf(
-                    '<span class="election-scraper-vda-chart__votes">%s %s</span>',
-                    \esc_html($this->formatInteger((int) $segment['votes'])),
-                    \esc_html__('voti', 'election-scraper-vda')
-                );
-            }
-
-            $legendItems[] = sprintf(
-                '<li class="election-scraper-vda-chart__legend-item">' .
-                '<span class="election-scraper-vda-chart__chip" style="background:%1$s"></span>' .
-                '<span class="election-scraper-vda-chart__legend-text"><span class="election-scraper-vda-chart__label">%2$s</span><span class="election-scraper-vda-chart__meta">%3$s%4$s</span></span>' .
-                '</li>',
-                \esc_attr($color),
-                \esc_html($segment['label']),
-                $percentSpan,
-                $votesSpan
-            );
-
-            $currentAngle = $endAngle;
-        }
-
-        if (empty($paths)) {
-            return $this->renderErrorMessage(\__('Nessun dato disponibile per generare il grafico.', 'election-scraper-vda'));
-        }
-
-        $svg = sprintf(
-            '<svg class="election-scraper-vda-chart__svg" viewBox="%1$s" role="img" aria-labelledby="%2$s-title">' .
-            '<title id="%2$s-title">%3$s</title>' .
-            '<circle cx="%4$d" cy="%5$d" r="%6$d" fill="#f7f7f7"></circle>%7$s' .
-            '</svg>',
-            $viewBox,
-            \esc_attr($chartId),
-            \esc_html($title),
-            $centerX,
-            $centerY,
-            $radius,
-            implode('', $paths)
-        );
-
-        return sprintf(
-            '<section class="election-scraper-vda-chart">' .
-            '<h4 class="election-scraper-vda-chart__title">%s</h4>' .
-            '<figure class="election-scraper-vda-chart__figure">%s<figcaption class="election-scraper-vda-chart__caption"><ul class="election-scraper-vda-chart__legend">%s</ul></figcaption></figure>' .
-            '</section>',
-            \esc_html($title),
-            $svg,
-            implode('', $legendItems)
-        );
-    }
-
-    private function normalizeVotes(mixed $value): ?int
-    {
-        if ($value === null || $value === '') {
-            return null;
-        }
-
-        if (is_numeric($value)) {
-            return (int) $value;
-        }
-
-        return null;
     }
 
     private function renderSummary(ComunalCoalitionResult $result): string
