@@ -8,6 +8,7 @@ final class BlockRegistrar
 {
     private const EDITOR_SCRIPT_HANDLE = 'election-scraper-vda-blocks-editor';
     private const STYLE_HANDLE = 'election-scraper-vda-blocks-style';
+    private const FRONTEND_SCRIPT_HANDLE = 'election-scraper-vda-blocks-frontend';
 
     private string $pluginDir;
     private string $pluginUrl;
@@ -33,7 +34,10 @@ final class BlockRegistrar
         $definitions = [];
         foreach ($this->blocks as $block) {
             $definitions[] = $block->editorDefinition();
-            \register_block_type($block->name(), $block->registrationArgs(self::EDITOR_SCRIPT_HANDLE, self::STYLE_HANDLE));
+            \register_block_type(
+                $block->name(),
+                $block->registrationArgs(self::EDITOR_SCRIPT_HANDLE, self::STYLE_HANDLE, self::FRONTEND_SCRIPT_HANDLE)
+            );
         }
 
         $this->localizeEditorScript($definitions);
@@ -41,8 +45,9 @@ final class BlockRegistrar
 
     private function registerAssets(): void
     {
-        $scriptPath = $this->pluginDir . '/assets/js/blocks.js';
-        $stylePath = $this->pluginDir . '/assets/css/blocks.css';
+    $scriptPath = $this->pluginDir . '/assets/js/blocks.js';
+    $frontendScriptPath = $this->pluginDir . '/assets/js/frontend.js';
+    $stylePath = $this->pluginDir . '/assets/css/blocks.css';
 
         \wp_register_script(
             self::EDITOR_SCRIPT_HANDLE,
@@ -59,6 +64,14 @@ final class BlockRegistrar
             $this->pluginUrl . '/assets/css/blocks.css',
             [],
             $this->fileVersion($stylePath)
+        );
+
+        \wp_register_script(
+            self::FRONTEND_SCRIPT_HANDLE,
+            $this->pluginUrl . '/assets/js/frontend.js',
+            [],
+            $this->fileVersion($frontendScriptPath),
+            true
         );
     }
 

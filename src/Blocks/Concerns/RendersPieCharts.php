@@ -89,10 +89,27 @@ trait RendersPieCharts
                 $endY
             );
 
+            $tooltipParts = [
+                $segment['label'],
+                sprintf('%s%%', $this->formatFloat($segment['percent']))
+            ];
+
+            if ($segment['value'] !== null) {
+                $tooltipParts[] = sprintf(
+                    '%s %s',
+                    $this->formatInteger((int) $segment['value']),
+                    $label
+                );
+            }
+
+            $tooltipText = implode(' — ', $tooltipParts);
+
             $paths[] = sprintf(
-                '<path d="%s" fill="%s" stroke="#ffffff" stroke-width="1"></path>',
+                '<path class="election-scraper-vda-chart__segment" d="%s" fill="%s" stroke="#ffffff" stroke-width="1" data-tooltip="%s"><title>%s</title></path>',
                 $pathD,
-                \esc_attr($color)
+                \esc_attr($color),
+                \esc_attr($tooltipText),
+                \esc_html($tooltipText)
             );
 
             $percentText = $this->formatFloat($segment['percent']);

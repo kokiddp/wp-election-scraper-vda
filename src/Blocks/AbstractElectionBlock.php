@@ -97,7 +97,7 @@ abstract class AbstractElectionBlock
         ];
     }
 
-    public function registrationArgs(string $editorScriptHandle, string $styleHandle): array
+    public function registrationArgs(string $editorScriptHandle, string $styleHandle, string $frontendScriptHandle = ''): array
     {
         $args = [
             'api_version' => 2,
@@ -109,6 +109,10 @@ abstract class AbstractElectionBlock
 
         if ($styleHandle !== '') {
             $args['style'] = $styleHandle;
+        }
+
+        if ($frontendScriptHandle !== '') {
+            $args['script'] = $frontendScriptHandle;
         }
 
         return $args;
@@ -175,22 +179,7 @@ abstract class AbstractElectionBlock
                 \esc_html__('Aggiungi un URL sorgente per recuperare i dati elettorali.', 'election-scraper-vda') .
                 '</p>';
         }
-
-        $safeHref = \esc_url($sourceUrl);
-        if ($safeHref === '') {
-            return sprintf(
-                '<p class="election-scraper-vda-block__source">%s <span>%s</span></p>',
-                \esc_html__('URL sorgente:', 'election-scraper-vda'),
-                \esc_html($sourceUrl)
-            );
-        }
-
-        return sprintf(
-            '<p class="election-scraper-vda-block__source">%s <a href="%s" target="_blank" rel="noopener">%s</a></p>',
-            \esc_html__('URL sorgente:', 'election-scraper-vda'),
-            $safeHref,
-            \esc_html($sourceUrl)
-        );
+		return '';
     }
 
     protected function renderPlaceholder(bool $missingSource, string $layout): string
