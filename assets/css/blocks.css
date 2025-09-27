@@ -18,6 +18,13 @@
     color: #2c3338;
 }
 
+.election-scraper-vda-chart__title {
+    margin: 0 0 1.25rem;
+    font-size: 1.1rem;
+    color: #1d2327;
+    text-align: center;
+}
+
 .election-scraper-vda-block__source span {
     font-weight: 600;
 }
@@ -36,16 +43,9 @@
 
 .election-scraper-vda-block__error {
     margin: 0;
-    padding: 0.75rem 1rem;
     border-radius: 4px;
     background: #fbeaea;
     color: #a41c1c;
-    font-weight: 600;
-}
-
-.election-scraper-vda-block-editor {
-    border: 1px dashed #dcdcde;
-    padding: 1.25rem;
     border-radius: 4px;
     background-color: #f6f7f7;
 }
@@ -186,25 +186,35 @@
 }
 
 .election-scraper-vda-chart {
-    text-align: center;
-}
-
-.election-scraper-vda-chart__title {
-    margin: 0 0 1.25rem;
-    font-size: 1.1rem;
-    color: #1d2327;
+    text-align: left;
 }
 
 .election-scraper-vda-chart__figure {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.15rem;
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(240px, 1fr);
+    align-items: stretch;
+    gap: 1.75rem;
     margin: 0;
+    justify-items: stretch;
+}
+
+.election-scraper-vda-chart__visual {
+    width: 100%;
+    min-height: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.75rem 1.5rem;
+    background: #f6f7f7;
+    border: 1px solid #dcdcde;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.02);
+    align-self: stretch;
 }
 
 .election-scraper-vda-chart__svg {
-    width: 260px;
+    width: 300px;
     max-width: 100%;
     height: auto;
     display: block;
@@ -245,23 +255,33 @@
 
 .election-scraper-vda-chart__caption {
     margin: 0;
+    align-self: stretch;
+    background: #ffffff;
+    border: 1px solid #dcdcde;
+    border-radius: 10px;
+    padding: 1.5rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.01);
 }
 
 .election-scraper-vda-chart__legend {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem 1rem;
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    width: 100%;
     font-size: 0.82rem;
     color: #3c434a;
 }
 
 .election-scraper-vda-chart__legend-item {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.45rem;
 }
 
@@ -306,6 +326,36 @@
 
 .election-scraper-vda-chart__metric {
     color: #3c434a;
+}
+
+@media (max-width: 782px) {
+    .election-scraper-vda-chart__figure {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .election-scraper-vda-chart__caption {
+        width: 100%;
+    }
+
+    .election-scraper-vda-chart__visual,
+    .election-scraper-vda-chart__caption {
+        padding: 1.25rem 1.2rem;
+    }
+
+    .election-scraper-vda-chart__legend {
+        justify-items: center;
+        text-align: center;
+    }
+
+    .election-scraper-vda-chart__legend-item {
+        justify-content: center;
+        align-items: center;
+    }
+
+    .election-scraper-vda-chart__legend-text {
+        align-items: center;
+    }
 }
 
 .election-scraper-vda-runoff {

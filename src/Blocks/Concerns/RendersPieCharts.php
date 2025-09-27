@@ -28,11 +28,21 @@ trait RendersPieCharts
             return $this->renderErrorMessage(\__('Nessun dato disponibile per generare il grafico.', 'election-scraper-vda'));
         }
 
+        $segmentCount = count($segments);
+
         $palette = [
             '#8e44ad', '#3498db', '#27ae60', '#f39c12', '#c0392b', '#16a085',
             '#2c3e50', '#d35400', '#7f8c8d', '#2980b9', '#e74c3c', '#9b59b6',
             '#1abc9c', '#34495e', '#e67e22', '#2ecc71', '#e84393', '#6c5ce7',
+            '#fdcb6e', '#00b894', '#0984e3', '#d63031', '#6ab04c', '#4834d4',
+            '#be2edd', '#f0932b', '#22a6b3', '#535c68', '#f6b93b', '#38ada9',
+            '#ff6b6b', '#60a3bc', '#1e3799', '#fa8231', '#b71540', '#0a3d62',
+            '#b8e994', '#f8c291', '#6a89cc', '#4a69bd', '#0c2461', '#ff9ff3',
+            '#10ac84', '#54a0ff', '#ff9f1a', '#ff5e57', '#2e86de', '#341f97',
         ];
+
+        $palette = $this->shufflePalette($palette, $chartSlug, $segments);
+        $palette = $this->spreadPalette($palette, $segmentCount);
 
         $centerX = 110;
         $centerY = 110;
@@ -43,7 +53,6 @@ trait RendersPieCharts
         $paths = [];
         $legendItems = [];
         $chartId = 'esvda_chart_' . $chartSlug . '_' . uniqid();
-        $segmentCount = count($segments);
         $label = $valueLabel ?? \__('voti', 'election-scraper-vda');
 
         foreach ($segments as $index => $segment) {
@@ -162,7 +171,7 @@ trait RendersPieCharts
         return sprintf(
             '<section class="election-scraper-vda-chart">' .
             '<h4 class="election-scraper-vda-chart__title">%s</h4>' .
-            '<figure class="election-scraper-vda-chart__figure">%s<figcaption class="election-scraper-vda-chart__caption"><ul class="election-scraper-vda-chart__legend">%s</ul></figcaption></figure>' .
+            '<figure class="election-scraper-vda-chart__figure"><div class="election-scraper-vda-chart__visual">%s</div><figcaption class="election-scraper-vda-chart__caption"><ul class="election-scraper-vda-chart__legend">%s</ul></figcaption></figure>' .
             '</section>',
             \esc_html($title),
             $svg,
@@ -198,5 +207,135 @@ trait RendersPieCharts
         }
 
         return null;
+    }
+
+    /**
+     * @param string[] $palette
+     * @param array<int,array<string,mixed>> $segments
+     * @return string[]
+     */
+    private function shufflePalette(array $palette, string $chartSlug, array $segments): array
+    {
+        $count = count($palette);
+        if ($count <= 1) {
+            return array_values($palette);
+        }
+
+        $seedInput = $chartSlug . '|' . count($segments);
+        $seed = (int) sprintf('%u', crc32($seedInput));
+
+        for ($i = $count - 1; $i > 0; $i--) {
+            $seed = ($seed * 1664525 + 1013904223) % 4294967296;
+            $j = (int) ($seed % ($i + 1));
+
+            if ($j === $i) {
+                continue;
+            }
+
+            $tmp = $palette[$i];
+            $palette[$i] = $palette[$j];
+            $palette[$j] = $tmp;
+        }
+
+        return array_values($palette);
+    }
+
+    /**
+     * @param string[] $palette
+     * @return string[]
+     */
+    private function spreadPalette(array $palette, int $needed): array
+    {
+        $count = count($palette);
+        if ($count <= 1 || $needed <= 1) {
+            return array_values($palette);
+        }
+
+        $needed = max(1, min($needed, $count));
+        $remaining = array_values($palette);
+        $sequence = [];
+
+        $sequence[] = array_shift($remaining);
+
+        while (!empty($remaining) && count($sequence) < $needed) {
+            $bestIndex = 0;
+            $bestScore = -1.0;
+
+            foreach ($remaining as $index => $candidate) {
+                $score = $this->minimalDistanceToSequence($candidate, $sequence);
+                if ($score > $bestScore) {
+                    $bestScore = $score;
+                    $bestIndex = $index;
+                }
+            }
+
+            $sequence[] = $remaining[$bestIndex];
+            unset($remaining[$bestIndex]);
+            $remaining = array_values($remaining);
+        }
+
+        if (!empty($remaining)) {
+            $sequence = array_merge($sequence, $remaining);
+        }
+
+        return $sequence;
+    }
+
+    /**
+     * @param string[] $sequence
+     */
+    private function minimalDistanceToSequence(string $candidate, array $sequence): float
+    {
+        $candidateRgb = $this->hexToRgb($candidate);
+        $minDistance = \INF;
+
+        foreach ($sequence as $color) {
+            $distance = $this->colorDistance($candidateRgb, $this->hexToRgb($color));
+            if ($distance < $minDistance) {
+                $minDistance = $distance;
+            }
+        }
+
+        return $minDistance === \INF ? 0.0 : $minDistance;
+    }
+
+    /**
+     * @param array{0:int,1:int,2:int} $a
+     * @param array{0:int,1:int,2:int} $b
+     */
+    private function colorDistance(array $a, array $b): float
+    {
+        $dr = $a[0] - $b[0];
+        $dg = $a[1] - $b[1];
+        $db = $a[2] - $b[2];
+
+        return $dr * $dr + $dg * $dg + $db * $db;
+    }
+
+    /**
+     * @return array{0:int,1:int,2:int}
+     */
+    private function hexToRgb(string $hex): array
+    {
+        $hex = ltrim($hex, '#');
+
+        if (strlen($hex) === 3) {
+            $hex = sprintf('%1$s%1$s%2$s%2$s%3$s%3$s', $hex[0], $hex[1], $hex[2]);
+        }
+
+        if (strlen($hex) !== 6) {
+            return [0, 0, 0];
+        }
+
+        $rgb = sscanf($hex, '%02x%02x%02x');
+        if (!is_array($rgb) || count($rgb) !== 3) {
+            return [0, 0, 0];
+        }
+
+        return [
+            (int) $rgb[0],
+            (int) $rgb[1],
+            (int) $rgb[2],
+        ];
     }
 }
