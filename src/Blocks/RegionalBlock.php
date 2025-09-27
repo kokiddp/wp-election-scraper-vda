@@ -237,6 +237,31 @@ final class RegionalBlock extends AbstractElectionBlock
         $voteSegments = $this->buildVoteSegments($results);
         $seatSegments = $this->buildSeatSegments($results);
 
+        $labelsForPalette = [];
+        foreach ([$voteSegments, $seatSegments] as $collection) {
+            foreach ($collection as $segment) {
+                $labelsForPalette[] = $segment['label'];
+            }
+        }
+
+    $sharedPalette = $this->buildColorPalette('regional', $labelsForPalette, 15000);
+
+        if (!empty($sharedPalette)) {
+            foreach ($voteSegments as &$segment) {
+                if (isset($sharedPalette[$segment['label']])) {
+                    $segment['color'] = $sharedPalette[$segment['label']];
+                }
+            }
+            unset($segment);
+
+            foreach ($seatSegments as &$segment) {
+                if (isset($sharedPalette[$segment['label']])) {
+                    $segment['color'] = $sharedPalette[$segment['label']];
+                }
+            }
+            unset($segment);
+        }
+
         if (empty($voteSegments) && empty($seatSegments)) {
             return $this->renderErrorMessage(\__('Nessun dato disponibile per generare i grafici.', 'election-scraper-vda'));
         }

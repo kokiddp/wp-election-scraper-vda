@@ -91,6 +91,50 @@ final class ComunalCoalitionBlock extends AbstractElectionBlock
     {
         $coalitionSegments = $this->buildCoalitionSegments($result);
         $listSegments = $this->buildListSegments($result);
+        $listToCoalition = $this->mapListsToCoalitions($result);
+
+        if (!empty($listSegments) && !empty($coalitionSegments) && !empty($listToCoalition)) {
+            $listSegments = $this->orderListSegmentsByCoalition($listSegments, $coalitionSegments, $listToCoalition);
+        }
+
+        $coalitionPalette = [];
+
+        if (!empty($coalitionSegments)) {
+            $paletteLabels = array_map(static fn (array $segment): string => $segment['label'], $coalitionSegments);
+            $coalitionPalette = $this->buildColorPalette('coalitions', $paletteLabels);
+
+            foreach ($coalitionSegments as &$segment) {
+                if (isset($coalitionPalette[$segment['label']])) {
+                    $segment['color'] = $coalitionPalette[$segment['label']];
+                }
+            }
+            unset($segment);
+        }
+
+        if (!empty($coalitionPalette) && !empty($listSegments) && !empty($listToCoalition)) {
+            $groupedIndices = [];
+
+            foreach ($listSegments as $index => $segment) {
+                $coalitionLabel = $listToCoalition[$segment['label']] ?? null;
+                if ($coalitionLabel === null || !isset($coalitionPalette[$coalitionLabel])) {
+                    continue;
+                }
+
+                $groupedIndices[$coalitionLabel][] = $index;
+            }
+
+            foreach ($groupedIndices as $coalitionLabel => $indices) {
+                $baseColor = $coalitionPalette[$coalitionLabel] ?? null;
+                if ($baseColor === null) {
+                    continue;
+                }
+
+                $total = count($indices);
+                foreach ($indices as $position => $segmentIndex) {
+                    $listSegments[$segmentIndex]['color'] = $this->deriveRelatedColor($baseColor, $position, $total);
+                }
+            }
+        }
 
         if (empty($coalitionSegments) && empty($listSegments)) {
             return $this->renderErrorMessage(\__('Nessun dato disponibile per generare i grafici.', 'election-scraper-vda'));
@@ -140,7 +184,7 @@ final class ComunalCoalitionBlock extends AbstractElectionBlock
             }
 
             $segments[] = [
-                'label' => $coalition->sindaco !== '' ? $coalition->sindaco : \__('Coalizione', 'election-scraper-vda'),
+                'label' => $this->formatCoalitionLabel($coalition),
                 'percent' => $percent,
                 'value' => $this->normalizeChartValue($coalition->votiTotali),
             ];
@@ -343,6 +387,143 @@ final class ComunalCoalitionBlock extends AbstractElectionBlock
             )),
             implode('', $rows)
         );
+    }
+
+    private function formatCoalitionLabel(ComunalCoalition $coalition): string
+    {
+        return $coalition->sindaco !== '' ? $coalition->sindaco : \__('Coalizione', 'election-scraper-vda');
+    }
+
+    /**
+     * @param array<int,array{label:string,percent:float,value:?int}> $listSegments
+     * @param array<int,array{label:string,percent:float,value:?int,color?:string}> $coalitionSegments
+     * @param array<string,string> $listToCoalition
+     * @return array<int,array{label:string,percent:float,value:?int,color?:string}>
+     */
+    private function orderListSegmentsByCoalition(array $listSegments, array $coalitionSegments, array $listToCoalition): array
+    {
+        if (empty($listToCoalition)) {
+            return $listSegments;
+        }
+
+        $coalitionOrder = array_map(static fn (array $segment): string => $segment['label'], $coalitionSegments);
+        $grouped = [];
+        foreach ($coalitionOrder as $label) {
+            $grouped[$label] = [];
+        }
+
+        $unmatched = [];
+
+        foreach ($listSegments as $segment) {
+            $label = $segment['label'];
+            $coalitionLabel = $listToCoalition[$label] ?? null;
+
+            if ($coalitionLabel === null) {
+                $unmatched[] = $segment;
+                continue;
+            }
+
+            if (!array_key_exists($coalitionLabel, $grouped)) {
+                $grouped[$coalitionLabel] = [];
+            }
+
+            $grouped[$coalitionLabel][] = $segment;
+        }
+
+        $ordered = [];
+        foreach ($coalitionOrder as $label) {
+            if (!empty($grouped[$label])) {
+                foreach ($grouped[$label] as $segment) {
+                    $ordered[] = $segment;
+                }
+                unset($grouped[$label]);
+            }
+        }
+
+        if (!empty($grouped)) {
+            foreach ($grouped as $segments) {
+                foreach ($segments as $segment) {
+                    $ordered[] = $segment;
+                }
+            }
+        }
+
+        if (!empty($unmatched)) {
+            foreach ($unmatched as $segment) {
+                $ordered[] = $segment;
+            }
+        }
+
+        return array_values($ordered);
+    }
+
+    /**
+     * @return array<string,string>
+     */
+    private function mapListsToCoalitions(ComunalCoalitionResult $result): array
+    {
+        $symbolToCoalition = [];
+
+        foreach ($result->coalizioni as $coalition) {
+            $label = $this->formatCoalitionLabel($coalition);
+            if (empty($coalition->simboliUrl)) {
+                continue;
+            }
+
+            foreach ($coalition->simboliUrl as $symbolUrl) {
+                $key = $this->normalizeSymbolKey($symbolUrl);
+                if ($key !== null && !isset($symbolToCoalition[$key])) {
+                    $symbolToCoalition[$key] = $label;
+                }
+            }
+        }
+
+        if (empty($symbolToCoalition)) {
+            return [];
+        }
+
+        $listToCoalition = [];
+
+        foreach ($result->listeDettaglio as $detail) {
+            if ($detail->simboloUrl === null) {
+                continue;
+            }
+
+            $key = $this->normalizeSymbolKey($detail->simboloUrl);
+            if ($key === null) {
+                continue;
+            }
+
+            if (!isset($symbolToCoalition[$key])) {
+                continue;
+            }
+
+            $label = $detail->nomeLista !== '' ? $detail->nomeLista : \__('Lista', 'election-scraper-vda');
+            $listToCoalition[$label] = $symbolToCoalition[$key];
+        }
+
+        return $listToCoalition;
+    }
+
+    private function normalizeSymbolKey(?string $url): ?string
+    {
+        if ($url === null) {
+            return null;
+        }
+
+        $trimmed = trim($url);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        $path = parse_url($trimmed, PHP_URL_PATH);
+        if (is_string($path) && $path !== '') {
+            $trimmed = $path;
+        }
+
+        $basename = strtolower(basename($trimmed));
+
+        return $basename !== '' ? $basename : null;
     }
 
     /**

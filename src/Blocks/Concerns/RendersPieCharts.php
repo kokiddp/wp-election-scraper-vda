@@ -9,8 +9,10 @@ namespace ElectionScraperVdaPlugin\Blocks\Concerns;
  */
 trait RendersPieCharts
 {
+    private const DEFAULT_MIN_COLOR_DISTANCE = 8200;
+
     /**
-     * @param array<int,array{label:string,percent:float,value:?int}> $segments
+     * @param array<int,array{label:string,percent:float,value:?int,color?:string}> $segments
      */
     protected function renderPieChart(array $segments, string $title, string $chartSlug, ?string $valueLabel = null): string
     {
@@ -30,20 +32,6 @@ trait RendersPieCharts
 
         $segmentCount = count($segments);
 
-        $palette = [
-            '#8e44ad', '#3498db', '#27ae60', '#f39c12', '#c0392b', '#16a085',
-            '#2c3e50', '#d35400', '#7f8c8d', '#2980b9', '#e74c3c', '#9b59b6',
-            '#1abc9c', '#34495e', '#e67e22', '#2ecc71', '#e84393', '#6c5ce7',
-            '#fdcb6e', '#00b894', '#0984e3', '#d63031', '#6ab04c', '#4834d4',
-            '#be2edd', '#f0932b', '#22a6b3', '#535c68', '#f6b93b', '#38ada9',
-            '#ff6b6b', '#60a3bc', '#1e3799', '#fa8231', '#b71540', '#0a3d62',
-            '#b8e994', '#f8c291', '#6a89cc', '#4a69bd', '#0c2461', '#ff9ff3',
-            '#10ac84', '#54a0ff', '#ff9f1a', '#ff5e57', '#2e86de', '#341f97',
-        ];
-
-        $palette = $this->shufflePalette($palette, $chartSlug, $segments);
-        $palette = $this->spreadPalette($palette, $segmentCount);
-
         $centerX = 110;
         $centerY = 110;
         $radius = 100;
@@ -54,6 +42,7 @@ trait RendersPieCharts
         $legendItems = [];
         $chartId = 'esvda_chart_' . $chartSlug . '_' . uniqid();
         $label = $valueLabel ?? \__('voti', 'election-scraper-vda');
+        $assignedColors = [];
 
         foreach ($segments as $index => $segment) {
             $remaining = max(0.0, 1.0 - $usedFraction);
@@ -83,7 +72,18 @@ trait RendersPieCharts
             $endY = $centerY + $radius * \sin($endAngle);
             $largeArcFlag = $angle > \pi() ? 1 : 0;
 
-            $color = $palette[$index % count($palette)];
+            $color = null;
+            $providedColor = $segment['color'] ?? null;
+            if (is_string($providedColor)) {
+                $color = $this->sanitizeProvidedColor($providedColor);
+                if ($color !== null) {
+                    $assignedColors[] = $color;
+                }
+            }
+
+            if ($color === null) {
+                $color = $this->generateSegmentColor($chartSlug, (string) $segment['label'], $index, $assignedColors);
+            }
 
             $pathD = sprintf(
                 'M %.4f %.4f L %.4f %.4f A %d %d 0 %d 1 %.4f %.4f Z',
@@ -210,93 +210,108 @@ trait RendersPieCharts
     }
 
     /**
-     * @param string[] $palette
-     * @param array<int,array<string,mixed>> $segments
-     * @return string[]
+     * @param string[] $assigned
      */
-    private function shufflePalette(array $palette, string $chartSlug, array $segments): array
+    private function generateSegmentColor(string $chartSlug, string $label, int $index, array &$assigned, int $minDistance = self::DEFAULT_MIN_COLOR_DISTANCE): string
     {
-        $count = count($palette);
-        if ($count <= 1) {
-            return array_values($palette);
+        $baseHash = crc32($chartSlug . '|' . strtolower($label));
+        $hue = (float) (($baseHash % 360 + ($index * 137)) % 360);
+    $saturation = 0.55 + (($baseHash >> 8) & 0xff) / 255 * 0.35; // range ≈ 0.55 - 0.90
+    $lightness = 0.35 + (($baseHash >> 16) & 0xff) / 255 * 0.35; // range ≈ 0.35 - 0.70
+
+        $hue = fmod($hue + 360.0, 360.0);
+        $saturation = max(0.45, min(0.95, $saturation));
+        $lightness = max(0.30, min(0.75, $lightness));
+
+        $attempts = 0;
+        $currentHue = $hue;
+        $currentSaturation = $saturation;
+        $currentLightness = $lightness;
+
+        while ($attempts < 18) {
+            $color = $this->hslToHex($currentHue, $currentSaturation, $currentLightness);
+
+            if (!$this->isColorTooClose($color, $assigned, $minDistance) || $attempts === 17) {
+                $assigned[] = $color;
+
+                return $color;
+            }
+
+            $currentHue = fmod($currentHue + 47.0 + ($attempts * 13.0), 360.0);
+            $currentSaturation = max(0.42, min(0.96, $currentSaturation + (($attempts % 2 === 0) ? 0.09 : -0.07)));
+            $currentLightness = max(0.26, min(0.80, $currentLightness + ((($attempts % 3) - 1) * 0.09)));
+            $attempts++;
         }
 
-        $seedInput = $chartSlug . '|' . count($segments);
-        $seed = (int) sprintf('%u', crc32($seedInput));
+        $assigned[] = $color;
 
-        for ($i = $count - 1; $i > 0; $i--) {
-            $seed = ($seed * 1664525 + 1013904223) % 4294967296;
-            $j = (int) ($seed % ($i + 1));
+        return $color;
+    }
 
-            if ($j === $i) {
+    /**
+     * @param array<int,string> $labels
+     * @return array<string,string>
+     */
+    protected function buildColorPalette(string $groupKey, array $labels, int $minDistance = self::DEFAULT_MIN_COLOR_DISTANCE): array
+    {
+        if (empty($labels)) {
+            return [];
+        }
+
+        $palette = [];
+        $assigned = [];
+        $unique = [];
+
+        foreach ($labels as $label) {
+            $normalized = (string) $label;
+            if ($normalized === '' || isset($palette[$normalized])) {
                 continue;
             }
 
-            $tmp = $palette[$i];
-            $palette[$i] = $palette[$j];
-            $palette[$j] = $tmp;
+            $unique[] = $normalized;
+            $palette[$normalized] = $this->generateSegmentColor($groupKey, $normalized, count($unique) - 1, $assigned, $minDistance);
         }
 
-        return array_values($palette);
+        return $palette;
     }
 
-    /**
-     * @param string[] $palette
-     * @return string[]
-     */
-    private function spreadPalette(array $palette, int $needed): array
+    protected function deriveRelatedColor(string $baseColor, int $index, int $total): string
     {
-        $count = count($palette);
-        if ($count <= 1 || $needed <= 1) {
-            return array_values($palette);
+        if ($total <= 1) {
+            return $baseColor;
         }
 
-        $needed = max(1, min($needed, $count));
-        $remaining = array_values($palette);
-        $sequence = [];
+        $baseRgb = $this->hexToRgb($baseColor);
+        $baseHsl = $this->rgbToHsl($baseRgb);
 
-        $sequence[] = array_shift($remaining);
+        $normalized = $total > 1 ? $index / max(1, $total - 1) : 0.5;
+        $lightnessRange = 0.28;
+        $saturationRange = 0.18;
 
-        while (!empty($remaining) && count($sequence) < $needed) {
-            $bestIndex = 0;
-            $bestScore = -1.0;
+        $lightnessOffset = ($normalized - 0.5) * $lightnessRange;
+        $saturationOffset = ($normalized - 0.5) * $saturationRange;
 
-            foreach ($remaining as $index => $candidate) {
-                $score = $this->minimalDistanceToSequence($candidate, $sequence);
-                if ($score > $bestScore) {
-                    $bestScore = $score;
-                    $bestIndex = $index;
-                }
-            }
+        $newLightness = max(0.18, min(0.82, $baseHsl[2] + $lightnessOffset));
+        $newSaturation = max(0.35, min(0.9, $baseHsl[1] + $saturationOffset));
 
-            $sequence[] = $remaining[$bestIndex];
-            unset($remaining[$bestIndex]);
-            $remaining = array_values($remaining);
-        }
-
-        if (!empty($remaining)) {
-            $sequence = array_merge($sequence, $remaining);
-        }
-
-        return $sequence;
+        return $this->hslToHex($baseHsl[0], $newSaturation, $newLightness);
     }
 
     /**
-     * @param string[] $sequence
+     * @param string[] $assigned
      */
-    private function minimalDistanceToSequence(string $candidate, array $sequence): float
+    private function isColorTooClose(string $candidate, array $assigned, int $minDistance): bool
     {
         $candidateRgb = $this->hexToRgb($candidate);
-        $minDistance = \INF;
 
-        foreach ($sequence as $color) {
+        foreach ($assigned as $color) {
             $distance = $this->colorDistance($candidateRgb, $this->hexToRgb($color));
             if ($distance < $minDistance) {
-                $minDistance = $distance;
+                return true;
             }
         }
 
-        return $minDistance === \INF ? 0.0 : $minDistance;
+        return false;
     }
 
     /**
@@ -337,5 +352,94 @@ trait RendersPieCharts
             (int) $rgb[1],
             (int) $rgb[2],
         ];
+    }
+
+    private function hslToHex(float $hue, float $saturation, float $lightness): string
+    {
+        $c = (1 - abs(2 * $lightness - 1)) * $saturation;
+        $hPrime = $hue / 60;
+        $x = $c * (1 - abs(fmod($hPrime, 2) - 1));
+
+        $r = 0.0;
+        $g = 0.0;
+        $b = 0.0;
+
+        if ($hPrime >= 0 && $hPrime < 1) {
+            [$r, $g, $b] = [$c, $x, 0];
+        } elseif ($hPrime < 2) {
+            [$r, $g, $b] = [$x, $c, 0];
+        } elseif ($hPrime < 3) {
+            [$r, $g, $b] = [0, $c, $x];
+        } elseif ($hPrime < 4) {
+            [$r, $g, $b] = [0, $x, $c];
+        } elseif ($hPrime < 5) {
+            [$r, $g, $b] = [$x, 0, $c];
+        } else {
+            [$r, $g, $b] = [$c, 0, $x];
+        }
+
+        $m = $lightness - ($c / 2);
+
+        $r = (int) round(($r + $m) * 255);
+        $g = (int) round(($g + $m) * 255);
+        $b = (int) round(($b + $m) * 255);
+
+        return sprintf('#%02x%02x%02x', max(0, min(255, $r)), max(0, min(255, $g)), max(0, min(255, $b)));
+    }
+
+    /**
+     * @return array{0:float,1:float,2:float}
+     */
+    private function rgbToHsl(array $rgb): array
+    {
+        $r = max(0.0, min(1.0, $rgb[0] / 255));
+        $g = max(0.0, min(1.0, $rgb[1] / 255));
+        $b = max(0.0, min(1.0, $rgb[2] / 255));
+
+        $max = max($r, $g, $b);
+        $min = min($r, $g, $b);
+        $lightness = ($max + $min) / 2;
+
+        if ($max === $min) {
+            return [0.0, 0.0, $lightness];
+        }
+
+        $delta = $max - $min;
+        $saturation = $lightness > 0.5
+            ? $delta / (2.0 - $max - $min)
+            : $delta / ($max + $min);
+
+        if ($max === $r) {
+            $hue = (($g - $b) / $delta) + ($g < $b ? 6 : 0);
+        } elseif ($max === $g) {
+            $hue = (($b - $r) / $delta) + 2;
+        } else {
+            $hue = (($r - $g) / $delta) + 4;
+        }
+
+        $hue *= 60;
+        if ($hue < 0) {
+            $hue += 360;
+        }
+
+        return [$hue, $saturation, $lightness];
+    }
+
+    private function sanitizeProvidedColor(string $color): ?string
+    {
+        $normalized = trim($color);
+        if ($normalized === '') {
+            return null;
+        }
+
+        if ($normalized[0] !== '#') {
+            $normalized = '#' . $normalized;
+        }
+
+        if (!preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $normalized)) {
+            return null;
+        }
+
+        return strtolower($normalized);
     }
 }
